@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book Ticket Now</title>
+  <style>
+    body{font-family: Arial, sans-serif;margin:0;padding:0;background:#ffffff;}
+    .top-banner{width:100%;overflow:hidden;}
+    .top-banner img{width:100%;display:block;}
+    .container{max-width:480px;margin:auto;padding:20px;text-align:left;}
+    h1{font-size:32px;font-weight:700;margin-bottom:10px;line-height:1.05;}
+    .kerala-logo{width:90px;float:right;margin-top:-70px;}
+    form{margin-top:20px;clear:both;}
+    input, select{width:100%;padding:14px;font-size:16px;margin-bottom:14px;border-radius:10px;border:1px solid #ccc;background:#fafafa;box-sizing:border-box;}
+    button{width:100%;padding:14px;font-size:18px;background:#28a745;color:white;border:none;border-radius:10px;cursor:pointer;margin-top:10px;}
+    .note{text-align:center;margin-top:10px;color:#555;font-size:14px;}
+  </style>
+</head>
+<body>
+
+<div class="top-banner">
+  <img src="https://via.placeholder.com/1200x300?text=Kerala+Lottery+Banner" alt="Banner"/>
+</div>
+
+<div class="container">
+
+  <h1>Kerala<br>Government<br>Lottery</h1>
+  <img src="https://via.placeholder.com/90x90?text=Kerala+Logo" class="kerala-logo" alt="Kerala logo"/>
+
+  <form onsubmit="return submitForm(event)" id="lottoForm">
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="tel" id="mobile" placeholder="Mobile Number" pattern="[0-9]{10}" required>
+    <input type="text" id="pincode" placeholder="Area Pincode" maxlength="6">
+
+    <select id="ticket" required>
+      <option value="">Select Ticket Number</option>
+    </select>
+
+    <select id="state" required>
+      <option value="">Select State</option>
+      <option>Kerala</option>
+      <option>Tamil Nadu</option>
+      <option>Karnataka</option>
+      <option>Andhra Pradesh</option>
+      <option>Telangana</option>
+    </select>
+
+    <select id="lang" required>
+      <option value="">Select Language</option>
+      <option>Hindi</option>
+      <option>English</option>
+      <option>Malayalam</option>
+      <option>Tamil</option>
+      <option>Kannada</option>
+      <option>Telugu</option>
+    </select>
+
+    <button type="submit">Submit</button>
+
+    <div class="note" id="note">Your registration will be sent directly on WhatsApp for instant confirmation.</div>
+  </form>
+</div>
+
+<script>
+  // WhatsApp number (international format without +)
+  const WHATSAPP = "917501478354";
+
+  const translations = {
+    "Hindi": "📢 आपकी किस्मत बदलने वाली है!\n💰 टिकट की कीमत: ₹40\n\nकृपया ₹40 का पेमेंट कर दें और\n📸 पेमेंट का स्क्रीनशॉट भेज दें।",
+    "English": "📢 Your luck is about to change!\n💰 Ticket price: ₹40\n\nPlease make the ₹40 payment and\n📸 send the payment screenshot.",
+    "Malayalam": "📢 നിങ്ങളുടെ ഭാഗ്യം മാറാന്‍ പോകുന്നു!\n💰 ടിക്കറ്റ് വില: ₹40\n\nദയവായി ₹40 പേയ്മെന്റ് ചെയ്ത്\n📸 സ്ക്രീൻഷോട്ട് അയയ്ക്കുക.",
+    "Tamil": "📢 உங்கள் அதிர்ஷ்டம் மாறப் போகிறது!\n💰 டிக்கெட் விலை: ₹40\n\nதயவுசெய்து ₹40 பணம் செலுத்தி\n📸 ஸ்கிரீன்‌ஷாட் அனுப்பவும்.",
+    "Kannada": "📢 ನಿಮ್ಮ ಅದೃಷ್ಟ ಬದಲಾಗಲಿದೆ!\n💰 ಟಿಕೆಟ್ ಬೆಲೆ: ₹40\n\nದಯವಿಟ್ಟು ₹40 ಪಾವತಿ ಮಾಡಿ\n📸 ಪಾವತಿ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಕಳುಹಿಸಿ.",
+    "Telugu": "📢 మీ అదృష్టం మారబోతోంది!\n💰 టికెట్ ధర: ₹40\n\nదయచేసి ₹40 చెల్లించి\n📸 స్క్రీన్‌షాట్ పంపండి."
+  };
+
+  // generate 6-digit ticket numbers prefixed KL
+  const ticketSelect = document.getElementById("ticket");
+  for(let i=0;i<100;i++){
+    const num = Math.floor(100000 + Math.random()*900000);
+    const op = document.createElement("option");
+    op.value = "KL" + num;
+    op.textContent = "KL" + num;
+    ticketSelect.appendChild(op);
+  }
+
+  function submitForm(e){
+    e.preventDefault();
+
+    // get elements safely
+    const nameEl = document.getElementById("name");
+    const mobileEl = document.getElementById("mobile");
+    const pincodeEl = document.getElementById("pincode");
+    const ticketEl = document.getElementById("ticket");
+    const stateEl = document.getElementById("state");
+    const langEl = document.getElementById("lang");
+    const noteEl = document.getElementById("note");
+
+    const name = nameEl.value.trim();
+    const mobile = mobileEl.value.trim();
+    const pincode = pincodeEl.value.trim();
+    const ticket = ticketEl.value;
+    const stateV = stateEl.value;
+    const lang = langEl.value;
+
+    if(mobile.length != 10 || !/^[0-9]{10}$/.test(mobile)){
+      alert("Please enter valid 10 digit mobile");
+      mobileEl.focus();
+      return;
+    }
+
+    const translatedText = translations[lang] || "";
+
+    const msg = encodeURIComponent("🆕 *New Registration*\n\n👤 *Name:* " + name + "\n📱 *Mobile:* " + mobile + "\n📍 *Pincode:* " + pincode + "\n🎟️ *Ticket:* " + ticket + "\n🌍 *State:* " + stateV + "\n🗣️ *Language:* " + lang + "\n\n" + translatedText);
+
+    const link = "https://wa.me/" + WHATSAPP + "?text=" + msg;
+
+    // show sending text then redirect
+    noteEl.textContent = "Sending to WhatsApp…";
+    // small delay so user sees message
+    setTimeout(function(){
+      window.location.href = link;
+    }, 300);
+  }
+</script>
+
+</body>
+</html>
